@@ -28,59 +28,6 @@ export interface LoginResponse {
   message?: string;
 }
 
-export interface UserPermissions {
-  canViewVideos: boolean;
-  canCreateVideos: boolean;
-  canEditVideos: boolean;
-  canDeleteVideos: boolean;
-  
-  canViewPhotos: boolean;
-  canCreatePhotos: boolean;
-  canEditPhotos: boolean;
-  canDeletePhotos: boolean;
-  
-  canViewNews: boolean;
-  canCreateNews: boolean;
-  canEditNews: boolean;
-  canDeleteNews: boolean;
-  
-  canViewProcurements: boolean;
-  canCreateProcurements: boolean;
-  canEditProcurements: boolean;
-  canDeleteProcurements: boolean;
-  
-  canViewLocalActs: boolean;
-  canCreateLocalActs: boolean;
-  canEditLocalActs: boolean;
-  canDeleteLocalActs: boolean;
-  
-  canViewLegislation: boolean;
-  canCreateLegislation: boolean;
-  canEditLegislation: boolean;
-  canDeleteLegislation: boolean;
-
-  canViewProducts: boolean;
-  canCreateProducts: boolean;
-  canEditProducts: boolean;
-  canDeleteProducts: boolean;
-
-  canViewOrders: boolean;
-  canCreateOrders: boolean;
-  canEditOrders: boolean;
-  canDeleteOrders: boolean;
-
-  canViewVacancies: boolean;
-  canCreateVacancies: boolean;
-  canEditVacancies: boolean;
-  canDeleteVacancies: boolean;
-
-  canViewComplaints: boolean;
-  canEditComplaints: boolean;
-  canDeleteComplaints: boolean;
-
-  canManageUsers: boolean;
-}
-
 export interface Video {
   id: string; 
   main_video_url: string;
@@ -110,6 +57,69 @@ export interface News {
     image: string;
     date: string;
     createdAt: string;
+}
+
+export type NoticeKind = 'quotation' | 'commercial' | 'tender' | 'two_stage' | 'auction';
+export type NoticeCategory = 'goods' | 'works' | 'services';
+export type NoticeSubmission = 'email' | 'paper' | 'email_paper';
+export type NoticeStatus = 'draft' | 'published' | 'cancelled';
+export type NoticeStageKind = 'protocol' | 'results' | 'contract' | 'execution';
+export type NoticeState = 'draft' | 'cancelled' | 'accepting' | 'review' | 'republished' | NoticeStageKind;
+export type NoticeFilter = '' | 'open' | 'attention' | 'closed' | 'draft' | 'cancelled';
+
+export interface Attachment {
+  name: string;
+  url: string;
+  size: number;
+}
+
+export interface NoticeStage {
+  kind: NoticeStageKind;
+  note: string;
+  attachments: Attachment[];
+  published_at: string;
+  updated_at: string;
+}
+
+export interface ProcurementNotice {
+  id: number;
+  title: string;
+  kind: NoticeKind;
+  category: NoticeCategory;
+  deadline: string;
+  description: string;
+  submission: NoticeSubmission;
+  contacts: string;
+  attachments: Attachment[];
+  status: NoticeStatus;
+  state: NoticeState;
+  published_at: string | null;
+  cancelled_at: string | null;
+  cancel_reason: string;
+  previous: number | null;
+  republished_as: number | null;
+  stages: NoticeStage[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProcurementNoticeInput {
+  title: string;
+  kind: NoticeKind;
+  category: NoticeCategory;
+  deadline: string;
+  description: string;
+  submission: NoticeSubmission;
+  contacts: string;
+  attachments: Attachment[];
+  status: Exclude<NoticeStatus, 'cancelled'>;
+  previous: number | null;
+}
+
+export interface NoticeStageInput {
+  kind: NoticeStageKind;
+  note: string;
+  attachments: Attachment[];
 }
 
 export interface Procurement {
@@ -356,6 +366,7 @@ export type ActiveTab =
   | 'videos'
   | 'photos'
   | 'news'
+  | 'procurement_notices'
   | 'procurements'
   | 'local_acts'
   | 'legislation'

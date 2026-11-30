@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, LogOut, X } from 'lucide-react';
 import styles from './Sidebar.module.scss';
-import { signOut, useApplicationsStore, useAuthStore, useComplaintsStore, useOrdersStore } from '@/store';
+import {
+  signOut,
+  useApplicationsStore,
+  useAuthStore,
+  useComplaintsStore,
+  useOrdersStore,
+  useProcurementNoticesStore,
+} from '@/store';
 import { usePolling } from '@/hooks/usePolling';
 
 const COUNTERS_REFRESH_MS = 60_000;
@@ -23,18 +30,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, availa
   const { newCount, fetchNewCount } = useOrdersStore();
   const { newCount: newApplications, fetchNewCount: fetchNewApplications } = useApplicationsStore();
   const { newCount: newComplaints, fetchNewCount: fetchNewComplaints } = useComplaintsStore();
+  const { attentionCount: noticesAwaiting, fetchAttentionCount } = useProcurementNoticesStore();
   const showOrders = availableTabs.includes('orders');
   const showApplications = availableTabs.includes('applications');
   const showComplaints = availableTabs.includes('complaints');
+  const showNotices = availableTabs.includes('procurement_notices');
 
   usePolling(
     () => {
       if (showOrders) fetchNewCount();
       if (showApplications) fetchNewApplications();
       if (showComplaints) fetchNewComplaints();
+      if (showNotices) fetchAttentionCount();
     },
     COUNTERS_REFRESH_MS,
-    showOrders || showApplications || showComplaints,
+    showOrders || showApplications || showComplaints || showNotices,
   );
 
   const groups = NAV_GROUPS.map((group) => ({
@@ -107,6 +117,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, availa
                   (id === 'orders' && newCount) ||
                   (id === 'complaints' && newComplaints) ||
                   (id === 'applications' && newApplications) ||
+                  (id === 'procurement_notices' && noticesAwaiting) ||
                   0;
                 return (
                   <a
@@ -119,7 +130,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, availa
                       onTabChange(id);
                     }}
                     aria-current={isActive ? 'page' : undefined}
-                    title={badge ? `${label} · новых: ${badge}` : label}
+                    title={badge ? `${label} · ${id === 'procurement_notices' ? 'ждут итогов' : 'новых'}: ${badge}` : label}
                   >
                     <Icon size={18} className={styles.navIcon} />
                     <span className={styles.navLabel}>{label}</span>

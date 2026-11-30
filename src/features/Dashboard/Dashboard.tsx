@@ -5,7 +5,7 @@ import { AttentionCard } from './components/AttentionCard';
 import { RECENT_SECTIONS, RecentList } from './components/RecentList';
 import { SectionRow } from './components/SectionRow';
 import { WinterCard } from './components/WinterCard';
-import { useApplicationsStore, useAuthStore, useComplaintsStore, useOrdersStore } from '@/store';
+import { useApplicationsStore, useAuthStore, useComplaintsStore, useOrdersStore, useProcurementNoticesStore } from '@/store';
 import { config } from '@/config';
 import { NAV_GROUPS, NAV_ITEMS, ROLE_LABELS, SECTIONS, type Section } from '@/layout/navigation';
 import {
@@ -15,6 +15,7 @@ import {
   ordersService,
   photosService,
   procurementsService,
+  procurementNoticesService,
   productsService,
   vacanciesService,
   applicationsService,
@@ -32,6 +33,7 @@ const services: Record<Section, { getPage: (page: number, pageSize: number) => P
   news: newsService,
   photos: photosService,
   videos: videosService,
+  procurement_notices: procurementNoticesService,
   procurements: procurementsService,
   local_acts: localActsService,
   legislation: legislationService,
@@ -54,6 +56,11 @@ const ATTENTION: { id: Section; forms: [string, string, string]; empty: string }
   { id: 'orders', forms: ['новый заказ', 'новых заказа', 'новых заказов'], empty: 'Новых заказов нет' },
   { id: 'complaints', forms: ['новая жалоба', 'новые жалобы', 'новых жалоб'], empty: 'Новых жалоб нет' },
   { id: 'applications', forms: ['новый отклик', 'новых отклика', 'новых откликов'], empty: 'Новых откликов нет' },
+  {
+    id: 'procurement_notices',
+    forms: ['объявление ждёт итогов', 'объявления ждут итогов', 'объявлений ждут итогов'],
+    empty: 'Итоги по всем закупкам опубликованы',
+  },
 ];
 
 const CACHE_TTL = 60_000;
@@ -80,6 +87,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ availableTabs, onNavigate 
   const { newCount: newOrders, newCountError: ordersFailed } = useOrdersStore();
   const { newCount: newApplications, newCountError: applicationsFailed } = useApplicationsStore();
   const { newCount: newComplaints, newCountError: complaintsFailed } = useComplaintsStore();
+  const { attentionCount: noticesAwaiting, attentionError: noticesFailed } = useProcurementNoticesStore();
   const sections = SECTIONS.filter((section) => availableTabs.includes(section));
   const hasRecent = RECENT_SECTIONS.some((section) => sections.includes(section));
   const [counts, setCounts] = useState<Partial<Record<Section, number>>>(() => countsCache?.counts || {});
@@ -110,11 +118,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ availableTabs, onNavigate 
     orders: newOrders,
     complaints: newComplaints,
     applications: newApplications,
+    procurement_notices: noticesAwaiting,
   };
   const failedNew: Partial<Record<Section, boolean>> = {
     orders: ordersFailed,
     complaints: complaintsFailed,
     applications: applicationsFailed,
+    procurement_notices: noticesFailed,
   };
 
   const attention = ATTENTION.filter(({ id }) => availableTabs.includes(id));

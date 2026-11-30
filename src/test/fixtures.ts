@@ -1,5 +1,5 @@
 import type { UploadLimits } from '@/api/uploads';
-import type { Order } from '@/types';
+import type { Order, ProcurementNotice } from '@/types';
 
 const MB = 1024 * 1024;
 
@@ -51,5 +51,28 @@ export const makeOrder = (overrides: Partial<Order> = {}): Order => ({
   ],
   created_at: '2026-11-26T08:15:00Z',
   updated_at: '2026-11-26T08:15:00Z',
+  ...overrides,
+});
+
+export const makeNotice = (overrides: Partial<ProcurementNotice> = {}): ProcurementNotice => ({
+  id: 5,
+  title: 'Запрос коммерческих предложений на закупку проблесковых маячков',
+  kind: 'commercial',
+  category: 'goods',
+  deadline: '2026-12-05T04:00:00Z',
+  description: 'Маячки оранжевые, 12 штук',
+  submission: 'email',
+  contacts: 'zakupki@example.kg',
+  attachments: [],
+  status: 'published',
+  state: 'accepting',
+  published_at: '2026-11-30T04:00:00Z',
+  cancelled_at: null,
+  cancel_reason: '',
+  previous: null,
+  republished_as: null,
+  stages: [],
+  created_at: '2026-11-30T04:00:00Z',
+  updated_at: '2026-11-30T04:00:00Z',
   ...overrides,
 });

@@ -1,7 +1,7 @@
 import { config } from '@/config';
 import { ApiError, apiClient } from './client';
 
-export type UploadSection = 'videos' | 'photos' | 'news' | 'local_acts' | 'legislation';
+export type UploadSection = 'videos' | 'photos' | 'news' | 'local_acts' | 'legislation' | 'procurement_notices';
 export type UploadKind = 'image' | 'video' | 'document';
 
 export interface UploadLimit {

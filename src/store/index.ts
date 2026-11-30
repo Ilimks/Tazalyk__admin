@@ -4,6 +4,7 @@ import { useVideosStore } from './slices/videos.slice';
 import { usePhotosStore } from './slices/photos.slice';
 import { useNewsStore } from './slices/news.slice';
 import { useProcurementsStore } from './slices/procurements.slice';
+import { useProcurementNoticesStore } from './slices/procurementNotices.slice';
 import { useLocalActsStore } from './slices/localActs.slice';
 import { useLegislationStore } from './slices/legislation.slice';
 import { useProductsStore } from './slices/products.slice';
@@ -18,6 +19,7 @@ export {
   usePhotosStore,
   useNewsStore,
   useProcurementsStore,
+  useProcurementNoticesStore,
   useLocalActsStore,
   useLegislationStore,
   useProductsStore,
@@ -37,6 +39,7 @@ const resets = [
   resettable(usePhotosStore),
   resettable(useNewsStore),
   resettable(useProcurementsStore),
+  resettable(useProcurementNoticesStore),
   resettable(useLocalActsStore),
   resettable(useLegislationStore),
   resettable(useProductsStore),

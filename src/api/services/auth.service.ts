@@ -15,13 +15,13 @@ const crud = (...sections: string[]) =>
 
 const GROUP_PERMISSIONS: Record<string, string[]> = {
   content_managers: crud('videos', 'photos', 'news'),
-  procurement_managers: crud('procurements'),
+  procurement_managers: crud('procurements', 'procurement_notices'),
   legal_managers: crud('local_acts', 'legislation'),
   shop_managers: [...crud('products'), 'view_orders', 'edit_orders'],
   hr_managers: crud('vacancies'),
   complaints_managers: ['view_complaints', 'edit_complaints'],
   viewers: [
-    'view_videos', 'view_photos', 'view_news', 'view_procurements',
+    'view_videos', 'view_photos', 'view_news', 'view_procurements', 'view_procurement_notices',
     'view_local_acts', 'view_legislation', 'view_products',
   ],
 };

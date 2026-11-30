@@ -196,8 +196,8 @@ export const ProcurementsManager: React.FC = () => {
     <div className={styles.manager}>
       <PageHeader
         icon={ClipboardList}
-        title="Закупки"
-        description={`Реестр закупок и заключённых контрактов предприятия${totalCount > 0 ? ` · ${search ? 'найдено' : 'всего'}: ${totalCount}` : ''}`}
+        title="Реестр закупок"
+        description={`Заключённые договоры и поставщики предприятия${totalCount > 0 ? ` · ${search ? 'найдено' : 'всего'}: ${totalCount}` : ''}`}
         actions={headerActions}
       />
 

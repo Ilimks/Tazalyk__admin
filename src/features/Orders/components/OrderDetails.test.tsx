@@ -30,10 +30,16 @@ const openOrder = async (user: ReturnType<typeof userEvent.setup>, id: number) =
 
 describe('Заказ: смена статуса', () => {
   beforeEach(() => {
-    useAuthStore.setState((state) => ({
+    useAuthStore.setState({
       isAuthenticated: true,
-      permissions: { ...state.permissions, canViewOrders: true, canEditOrders: true },
-    }));
+      user: {
+        id: 'shop',
+        username: 'shop',
+        role: 'shop_manager',
+        permissions: ['view_orders', 'edit_orders'],
+        createdAt: '2026-11-30T00:00:00Z',
+      },
+    });
   });
 
   afterEach(() => {

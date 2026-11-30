@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { localToday } from './date';
+import { formatBusinessDate, formatBusinessDateTime, fromBusinessInput, localToday, toBusinessInput } from './date';
 
 describe('localToday — сегодняшнее число по Бишкеку', () => {
   afterEach(() => {
@@ -27,5 +27,24 @@ describe('localToday — сегодняшнее число по Бишкеку',
 
   it('возвращает дату в формате ГГГГ-ММ-ДД для поля даты', () => {
     expect(localToday(new Date('2026-01-04T03:00:00Z'))).toBe('2026-01-04');
+  });
+});
+
+describe('Крайний срок закупки — всегда по Бишкеку', () => {
+  it('время с сервера показывается в поле так, как его видят в Бишкеке', () => {
+    expect(toBusinessInput('2026-12-05T04:00:00Z')).toBe('2026-12-05T10:00');
+    expect(toBusinessInput('2026-12-05T10:00:00+06:00')).toBe('2026-12-05T10:00');
+    expect(toBusinessInput('')).toBe('');
+  });
+
+  it('значение поля уходит на сервер с поясом Бишкека, а не браузера', () => {
+    expect(fromBusinessInput('2026-12-05T10:00')).toBe('2026-12-05T10:00:00+06:00');
+    expect(new Date(fromBusinessInput('2026-12-05T10:00')).toISOString()).toBe('2026-12-05T04:00:00.000Z');
+    expect(fromBusinessInput('')).toBe('');
+  });
+
+  it('полночь не уезжает на прошлый день', () => {
+    expect(formatBusinessDateTime('2026-12-04T18:00:00Z')).toBe('05.12.2026, 00:00');
+    expect(formatBusinessDate('2026-12-04T18:00:00Z')).toBe('05.12.2026');
   });
 });

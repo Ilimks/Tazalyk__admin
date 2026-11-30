@@ -17,6 +17,11 @@ const SECTION_COMPONENTS: Record<Section, React.LazyExoticComponent<React.FC>> =
   videos: lazy(() => import('@/features/Videos/VideosManager').then((m) => ({ default: m.VideosManager }))),
   photos: lazy(() => import('@/features/Photos/PhotosManager').then((m) => ({ default: m.PhotosManager }))),
   news: lazy(() => import('@/features/News/NewsManager').then((m) => ({ default: m.NewsManager }))),
+  procurement_notices: lazy(() =>
+    import('@/features/ProcurementNotices/ProcurementNoticesManager').then((m) => ({
+      default: m.ProcurementNoticesManager,
+    })),
+  ),
   procurements: lazy(() =>
     import('@/features/Procurements/ProcurementsManager').then((m) => ({ default: m.ProcurementsManager })),
   ),
