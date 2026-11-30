@@ -59,7 +59,7 @@ export interface News {
     createdAt: string;
 }
 
-export type NoticeKind = 'quotation' | 'commercial' | 'tender' | 'two_stage' | 'auction';
+export type NoticeKind = 'quotation' | 'commercial';
 export type NoticeCategory = 'goods' | 'works' | 'services';
 export type NoticeSubmission = 'email' | 'paper' | 'email_paper';
 export type NoticeStatus = 'draft' | 'published' | 'cancelled';

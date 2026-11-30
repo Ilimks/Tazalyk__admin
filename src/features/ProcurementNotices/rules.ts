@@ -15,9 +15,6 @@ type BadgeTone = React.ComponentProps<typeof StatusBadge>['status'];
 export const KIND_LABELS: Record<NoticeKind, string> = {
   quotation: 'Запрос котировок',
   commercial: 'Запрос коммерческих предложений',
-  tender: 'Конкурс',
-  two_stage: 'Двухэтапный конкурс',
-  auction: 'Аукцион',
 };
 
 export const CATEGORY_LABELS: Record<NoticeCategory, string> = {
