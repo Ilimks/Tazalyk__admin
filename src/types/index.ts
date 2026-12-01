@@ -322,6 +322,9 @@ export interface ApplicationUpdate {
   hr_note?: string;
 }
 
+export type DistrictId = 'leninsky' | 'oktyabrsky' | 'pervomaisky' | 'sverdlovsky';
+
+export type AppealType = 'complaint' | 'suggestion' | 'gratitude' | 'question' | 'other';
 export type ComplaintType = 'waste_issue' | 'billing_error' | 'service_quality' | 'employee_complaint' | 'other';
 export type ComplaintStatus = 'new' | 'in_progress' | 'resolved' | 'rejected';
 
@@ -331,10 +334,28 @@ export interface ComplaintPhoto {
   size: number;
 }
 
+export interface ComplaintReply {
+  id: number;
+  text: string;
+  email: string;
+  sent_by_name: string;
+  sent_at: string;
+}
+
+export interface ComplaintReplyInput {
+  text: string;
+  resolve: boolean;
+}
+
 export interface Complaint {
   id: string;
+  number: number;
+  appeal_type: AppealType;
+  appeal_type_label: string;
   complaint_type: ComplaintType;
   type_label: string;
+  district: DistrictId | '';
+  district_label: string;
   full_name: string;
   email: string;
   phone: string;
@@ -346,19 +367,64 @@ export interface Complaint {
   status: ComplaintStatus;
   status_label: string;
   manager_note: string;
+  replies: ComplaintReply[];
+  replies_enabled: boolean;
   created_at: string;
   updated_at: string;
 }
 
 export interface ComplaintFilters {
   status?: ComplaintStatus | '';
+  appeal_type?: AppealType | '';
   complaint_type?: ComplaintType | '';
+  district?: DistrictId | '';
   search?: string;
 }
 
 export interface ComplaintUpdate {
   status?: ComplaintStatus;
+  appeal_type?: AppealType;
+  district?: DistrictId | '';
   manager_note?: string;
+}
+
+export type CleaningMapKind = 'street' | 'route';
+export type CleaningMapStatus = 'planned' | 'in_progress' | 'done' | 'problem' | 'paused';
+export type MapPoint = [number, number];
+
+export interface CleaningMapItem {
+  id: number;
+  kind: CleaningMapKind;
+  kind_label: string;
+  name: string;
+  name_ky: string;
+  district: DistrictId;
+  district_label: string;
+  status: CleaningMapStatus;
+  status_label: string;
+  note: string;
+  note_ky: string;
+  points: MapPoint[];
+  updated_by_name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type CleaningMapItemInput = Pick<
+  CleaningMapItem,
+  'kind' | 'name' | 'name_ky' | 'district' | 'status' | 'note' | 'note_ky' | 'points'
+>;
+
+export interface DistrictShape {
+  id: DistrictId;
+  name: string;
+  name_ky: string;
+  rings: MapPoint[][];
+}
+
+export interface CleaningMapData {
+  districts: DistrictShape[];
+  items: CleaningMapItem[];
 }
 
 export type ActiveTab =
@@ -373,6 +439,7 @@ export type ActiveTab =
   | 'products'
   | 'orders'
   | 'complaints'
+  | 'cleaning_map'
   | 'vacancies'
   | 'applications';
 

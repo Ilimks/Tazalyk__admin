@@ -14,7 +14,7 @@ const crud = (...sections: string[]) =>
   sections.flatMap((section) => ['view', 'create', 'edit', 'delete'].map((action) => `${action}_${section}`));
 
 const GROUP_PERMISSIONS: Record<string, string[]> = {
-  content_managers: crud('videos', 'photos', 'news'),
+  content_managers: crud('videos', 'photos', 'news', 'cleaning_map'),
   procurement_managers: crud('procurements', 'procurement_notices'),
   legal_managers: crud('local_acts', 'legislation'),
   shop_managers: [...crud('products'), 'view_orders', 'edit_orders'],
@@ -22,7 +22,7 @@ const GROUP_PERMISSIONS: Record<string, string[]> = {
   complaints_managers: ['view_complaints', 'edit_complaints'],
   viewers: [
     'view_videos', 'view_photos', 'view_news', 'view_procurements', 'view_procurement_notices',
-    'view_local_acts', 'view_legislation', 'view_products',
+    'view_local_acts', 'view_legislation', 'view_products', 'view_cleaning_map',
   ],
 };
 

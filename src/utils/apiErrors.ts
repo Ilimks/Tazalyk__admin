@@ -14,6 +14,12 @@ export const toLoadError = (error: unknown): string => {
   return error.message && !error.message.startsWith('HTTP ') ? error.message : 'Не удалось загрузить данные.';
 };
 
+const serverDetail = (data: unknown): string => {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return '';
+  const detail = (data as Record<string, unknown>).detail;
+  return typeof detail === 'string' ? detail : '';
+};
+
 export const toSaveError = (error: unknown): SaveResult<never> => {
   const fieldErrors: Record<string, string> = {};
   let message = 'Не удалось сохранить. Попробуйте ещё раз.';
@@ -25,7 +31,7 @@ export const toSaveError = (error: unknown): SaveResult<never> => {
   if (error.status === 403) {
     message = 'Недостаточно прав для этого действия.';
   } else if (error.status >= 500) {
-    message = 'Ошибка сервера. Попробуйте позже.';
+    message = serverDetail(error.data) || 'Ошибка сервера. Попробуйте позже.';
   } else if (error.status !== 400 && error.message && !error.message.startsWith('HTTP ')) {
     message = error.message;
   }

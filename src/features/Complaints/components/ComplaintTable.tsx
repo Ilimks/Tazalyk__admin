@@ -3,7 +3,8 @@ import styles from '@/features/Orders/OrdersManager.module.scss';
 import own from '../ComplaintsManager.module.scss';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { formatters } from '@/utils/formatters';
-import { COMPLAINT_STATUS_BADGES, COMPLAINT_STATUS_LABELS, COMPLAINT_TYPE_LABELS } from '../statuses';
+import { DISTRICT_LABELS } from '@/config/districts';
+import { APPEAL_TYPE_LABELS, COMPLAINT_STATUS_BADGES, COMPLAINT_STATUS_LABELS, COMPLAINT_TYPE_LABELS } from '../statuses';
 import type { Complaint } from '@/types';
 
 interface ComplaintTableProps {
@@ -18,10 +19,10 @@ export const ComplaintTable: React.FC<ComplaintTableProps> = ({ complaints, busy
       <table className={`${styles.table} ${own.table}`}>
         <thead>
           <tr>
-            <th className={own.dateCell}>Дата</th>
+            <th className={own.dateCell}>№ и дата</th>
             <th className={own.authorCell}>Заявитель</th>
-            <th className={own.typeCell}>Тип</th>
-            <th className={own.subjectCell}>Тема</th>
+            <th className={own.typeCell}>Тип и тема</th>
+            <th className={own.subjectCell}>Заголовок</th>
             <th className={own.photosCell}>Фото</th>
             <th className={styles.statusCell}>Статус</th>
             <th className={styles.openCell}>
@@ -43,6 +44,7 @@ export const ComplaintTable: React.FC<ComplaintTableProps> = ({ complaints, busy
               }}
             >
               <td className={own.dateCell}>
+                <span className={own.numberText}>№ {complaint.number}</span>
                 <time className={styles.secondary} dateTime={complaint.created_at}>
                   {formatters.datetime(complaint.created_at)}
                 </time>
@@ -55,7 +57,15 @@ export const ComplaintTable: React.FC<ComplaintTableProps> = ({ complaints, busy
               </td>
               <td className={own.typeCell}>
                 <span className={own.typeText}>
+                  <span className={own.appealType}>
+                    {complaint.appeal_type_label || APPEAL_TYPE_LABELS[complaint.appeal_type]}
+                  </span>
                   {complaint.type_label || COMPLAINT_TYPE_LABELS[complaint.complaint_type]}
+                  {complaint.district && (
+                    <span className={own.districtText}>
+                      {complaint.district_label || DISTRICT_LABELS[complaint.district]}
+                    </span>
+                  )}
                 </span>
               </td>
               <td className={own.subjectCell}>

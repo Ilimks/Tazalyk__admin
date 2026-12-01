@@ -17,8 +17,17 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { Pagination } from '@/components/common/Pagination/Pagination';
 import { ComplaintDetails } from './components/ComplaintDetails';
 import { ComplaintTable } from './components/ComplaintTable';
-import { COMPLAINT_FILTER_LABELS, COMPLAINT_STATUSES, COMPLAINT_TYPE_LABELS, COMPLAINT_TYPES } from './statuses';
-import type { Complaint, ComplaintStatus, ComplaintType } from '@/types';
+import { DISTRICT_LABELS, DISTRICTS } from '@/config/districts';
+import {
+  APPEAL_TYPE_LABELS,
+  APPEAL_TYPES,
+  COMPLAINT_FILTER_LABELS,
+  COMPLAINT_STATUSES,
+  COMPLAINT_TYPE_LABELS,
+  COMPLAINT_TYPES,
+  appealTitle,
+} from './statuses';
+import type { AppealType, Complaint, ComplaintStatus, ComplaintType, DistrictId } from '@/types';
 
 const PAGE_SIZE = 10;
 
@@ -35,14 +44,18 @@ export const ComplaintsManager: React.FC = () => {
     currentPage,
     pageSize,
     status,
+    appealType,
     complaintType,
+    district,
     newCount,
     fetchPage,
     search,
     setSearch,
     fetchNewCount,
     setStatus,
+    setAppealType,
     setComplaintType,
+    setDistrict,
     resetFilters,
     deleteComplaint,
     goToPage,
@@ -76,12 +89,46 @@ export const ComplaintsManager: React.FC = () => {
     searchBox.setValue('');
     resetFilters();
   };
-  const isFiltered = Boolean(status || complaintType);
-  const countLabel = complaintType || search ? 'найдено' : status ? COMPLAINT_FILTER_LABELS[status].toLowerCase() : 'всего';
+  const isFiltered = Boolean(status || appealType || complaintType || district);
+  const countLabel =
+    appealType || complaintType || district || search
+      ? 'найдено'
+      : status
+        ? COMPLAINT_FILTER_LABELS[status].toLowerCase()
+        : 'всего';
+
+  const selects = [
+    {
+      label: 'Фильтр по типу обращения',
+      all: 'Все типы',
+      value: appealType,
+      options: APPEAL_TYPES.map((value) => ({ value, label: APPEAL_TYPE_LABELS[value] })),
+      onChange: (value: string) => setAppealType(value as AppealType | ''),
+    },
+    {
+      label: 'Фильтр по теме обращения',
+      all: 'Все темы',
+      value: complaintType,
+      options: COMPLAINT_TYPES.map((value) => ({ value, label: COMPLAINT_TYPE_LABELS[value] })),
+      onChange: (value: string) => setComplaintType(value as ComplaintType | ''),
+    },
+    {
+      label: 'Фильтр по району',
+      all: 'Все районы',
+      value: district,
+      options: DISTRICTS.map((value) => ({ value, label: DISTRICT_LABELS[value] })),
+      onChange: (value: string) => setDistrict(value as DistrictId | ''),
+    },
+  ];
 
   const handleSaved = (complaint: Complaint) => {
     setSelected(null);
-    showNotification(`Жалоба: ${complaint.full_name} — сохранено`, 'success');
+    showNotification(`Обращение № ${complaint.number}: ${complaint.full_name} — сохранено`, 'success');
+  };
+
+  const handleReplied = (complaint: Complaint) => {
+    setSelected(complaint);
+    showNotification(`Ответ отправлен на ${complaint.email}`, 'success');
   };
 
   const handleConfirmDelete = async () => {
@@ -92,9 +139,9 @@ export const ComplaintsManager: React.FC = () => {
     setToDelete(null);
     if (success) {
       setSelected(null);
-      showNotification('Жалоба и её фото удалены', 'success');
+      showNotification('Обращение и его фото удалены', 'success');
     } else {
-      showNotification('Не удалось удалить жалобу', 'error');
+      showNotification('Не удалось удалить обращение', 'error');
     }
   };
 
@@ -114,7 +161,7 @@ export const ComplaintsManager: React.FC = () => {
         <EmptyState
           icon={SearchX}
           title="Ничего не найдено"
-          description="Проверьте написание или посмотрите все жалобы."
+          description="Проверьте написание или номер либо посмотрите все обращения."
           action={
             <Button variant="outline" onClick={showAll}>
               Показать все
@@ -128,8 +175,8 @@ export const ComplaintsManager: React.FC = () => {
       return (
         <EmptyState
           icon={MessageSquareWarning}
-          title="Нет жалоб по выбранному фильтру"
-          description="Выберите другой статус или тип либо посмотрите все жалобы."
+          title="Нет обращений по выбранному фильтру"
+          description="Выберите другой статус, тип, тему или район либо посмотрите все обращения."
           action={
             <Button variant="outline" onClick={showAll}>
               Показать все
@@ -143,8 +190,8 @@ export const ComplaintsManager: React.FC = () => {
       return (
         <EmptyState
           icon={MessageSquareWarning}
-          title="Жалоб пока нет"
-          description="Обращения граждан, отправленные с сайта, появятся здесь."
+          title="Обращений пока нет"
+          description="Жалобы, предложения и вопросы, отправленные с сайта, появятся здесь."
         />
       );
     }
@@ -156,15 +203,15 @@ export const ComplaintsManager: React.FC = () => {
     <div className={styles.manager}>
       <PageHeader
         icon={MessageSquareWarning}
-        title="Жалобы"
-        description={`Обращения граждан с сайта${totalCount > 0 ? ` · ${countLabel}: ${totalCount}` : ''}`}
+        title="Обращения граждан"
+        description={`Жалобы, предложения и вопросы с сайта${totalCount > 0 ? ` · ${countLabel}: ${totalCount}` : ''}`}
       />
 
       <SearchBox
         value={searchBox.value}
         onChange={searchBox.setValue}
-        placeholder="ФИО, телефон, тема, текст или адрес"
-        label="Поиск жалобы по ФИО, телефону, теме, тексту или адресу"
+        placeholder="Номер, ФИО, телефон, заголовок, текст или адрес"
+        label="Поиск обращения по номеру, ФИО, телефону, заголовку, тексту или адресу"
       />
 
       <div className={own.filters}>
@@ -186,19 +233,24 @@ export const ComplaintsManager: React.FC = () => {
           })}
         </div>
 
-        <select
-          className={`${own.typeSelect} ${complaintType ? own.typeSelectActive : ''}`}
-          value={complaintType}
-          onChange={(e) => setComplaintType(e.target.value as ComplaintType | '')}
-          aria-label="Фильтр по типу обращения"
-        >
-          <option value="">Все типы</option>
-          {COMPLAINT_TYPES.map((value) => (
-            <option key={value} value={value}>
-              {COMPLAINT_TYPE_LABELS[value]}
-            </option>
+        <div className={own.selects}>
+          {selects.map((select) => (
+            <select
+              key={select.label}
+              className={`${own.typeSelect} ${select.value ? own.typeSelectActive : ''}`}
+              value={select.value}
+              onChange={(e) => select.onChange(e.target.value)}
+              aria-label={select.label}
+            >
+              <option value="">{select.all}</option>
+              {select.options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
           ))}
-        </select>
+        </div>
       </div>
 
       {renderContent()}
@@ -215,7 +267,7 @@ export const ComplaintsManager: React.FC = () => {
       <Modal
         isOpen={Boolean(selected)}
         onClose={() => setSelected(null)}
-        title={selected ? selected.subject || selected.type_label : ''}
+        title={selected ? appealTitle(selected) || selected.type_label : ''}
         size="lg"
       >
         {selected && (
@@ -225,6 +277,7 @@ export const ComplaintsManager: React.FC = () => {
             allowEdit={canEdit('complaints')}
             allowDelete={canDelete('complaints')}
             onSaved={handleSaved}
+            onReplied={handleReplied}
             onDelete={() => setToDelete(selected)}
             onClose={() => setSelected(null)}
           />
@@ -233,8 +286,8 @@ export const ComplaintsManager: React.FC = () => {
 
       <ConfirmModal
         isOpen={Boolean(toDelete)}
-        title="Удалить жалобу?"
-        message={`Жалоба «${toDelete?.subject ?? ''}» (${toDelete?.full_name ?? ''}) и её фото будут удалены без возможности восстановления.`}
+        title="Удалить обращение?"
+        message={`Обращение № ${toDelete?.number ?? ''} «${toDelete?.subject ?? ''}» (${toDelete?.full_name ?? ''}) и его фото будут удалены без возможности восстановления.`}
         confirmText="Удалить"
         cancelText="Отмена"
         onConfirm={handleConfirmDelete}

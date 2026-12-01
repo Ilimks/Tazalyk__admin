@@ -16,20 +16,21 @@ interface OpenedPhoto {
 
 const isHeic = (contentType: string) => /hei[cf]/i.test(contentType);
 
-const photoFileName = (contentType: string, index: number) => {
+const photoFileName = (contentType: string, number: number, index: number) => {
   const subtype = contentType.split('/')[1]?.split(/[;+]/)[0] || 'jpg';
-  return `Жалоба, фото ${index + 1}.${subtype === 'jpeg' ? 'jpg' : subtype}`;
+  return `Обращение ${number}, фото ${index + 1}.${subtype === 'jpeg' ? 'jpg' : subtype}`;
 };
 
 interface PhotoThumbProps {
   complaintId: string;
+  number: number;
   photo: ComplaintPhoto;
   index: number;
   onOpen: (photo: OpenedPhoto) => void;
   onRetry: () => void;
 }
 
-const PhotoThumb: React.FC<PhotoThumbProps> = ({ complaintId, photo, index, onOpen, onRetry }) => {
+const PhotoThumb: React.FC<PhotoThumbProps> = ({ complaintId, number, photo, index, onOpen, onRetry }) => {
   const [file, setFile] = useState<{ url: string; blob: Blob } | null>(null);
   const [failed, setFailed] = useState(false);
   const [unreadable, setUnreadable] = useState(false);
@@ -55,7 +56,7 @@ const PhotoThumb: React.FC<PhotoThumbProps> = ({ complaintId, photo, index, onOp
 
   const label = `Фото ${index + 1}`;
   const title = `${label} · ${formatters.fileSize(photo.size)}`;
-  const fileName = photoFileName(file?.blob.type || photo.content_type, index);
+  const fileName = photoFileName(file?.blob.type || photo.content_type, number, index);
 
   if (failed) {
     return (
@@ -140,10 +141,11 @@ const PhotoViewer: React.FC<PhotoViewerProps> = ({ photo, onClose }) => {
 
 interface ComplaintPhotosProps {
   complaintId: string;
+  number: number;
   photos: ComplaintPhoto[];
 }
 
-export const ComplaintPhotos: React.FC<ComplaintPhotosProps> = ({ complaintId, photos }) => {
+export const ComplaintPhotos: React.FC<ComplaintPhotosProps> = ({ complaintId, number, photos }) => {
   const [attempts, setAttempts] = useState<Record<number, number>>({});
   const [opened, setOpened] = useState<OpenedPhoto | null>(null);
   const closeViewer = useCallback(() => setOpened(null), []);
@@ -155,6 +157,7 @@ export const ComplaintPhotos: React.FC<ComplaintPhotosProps> = ({ complaintId, p
           <PhotoThumb
             key={`${photo.id}-${attempts[photo.id] || 0}`}
             complaintId={complaintId}
+            number={number}
             photo={photo}
             index={index}
             onOpen={setOpened}

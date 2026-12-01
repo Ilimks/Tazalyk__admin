@@ -20,6 +20,7 @@ import {
   vacanciesService,
   applicationsService,
   complaintsService,
+  cleaningMapService,
   videosService,
 } from '@/api/services';
 import type { ActiveTab } from '@/types';
@@ -40,6 +41,7 @@ const services: Record<Section, { getPage: (page: number, pageSize: number) => P
   products: productsService,
   orders: ordersService,
   complaints: complaintsService,
+  cleaning_map: cleaningMapService,
   vacancies: vacanciesService,
   applications: applicationsService,
 };
@@ -54,7 +56,7 @@ const plural = (count: number, [one, few, many]: [string, string, string]) => {
 
 const ATTENTION: { id: Section; forms: [string, string, string]; empty: string }[] = [
   { id: 'orders', forms: ['новый заказ', 'новых заказа', 'новых заказов'], empty: 'Новых заказов нет' },
-  { id: 'complaints', forms: ['новая жалоба', 'новые жалобы', 'новых жалоб'], empty: 'Новых жалоб нет' },
+  { id: 'complaints', forms: ['новое обращение', 'новых обращения', 'новых обращений'], empty: 'Новых обращений нет' },
   { id: 'applications', forms: ['новый отклик', 'новых отклика', 'новых откликов'], empty: 'Новых откликов нет' },
   {
     id: 'procurement_notices',

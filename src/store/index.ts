@@ -12,6 +12,7 @@ import { useOrdersStore } from './slices/orders.slice';
 import { useVacanciesStore } from './slices/vacancies.slice';
 import { useApplicationsStore } from './slices/applications.slice';
 import { useComplaintsStore } from './slices/complaints.slice';
+import { useCleaningMapStore } from './slices/cleaningMap.slice';
 
 export {
   useAuthStore,
@@ -27,6 +28,7 @@ export {
   useVacanciesStore,
   useApplicationsStore,
   useComplaintsStore,
+  useCleaningMapStore,
 };
 
 function resettable<T>(store: StoreApi<T>) {
@@ -47,6 +49,7 @@ const resets = [
   resettable(useVacanciesStore),
   resettable(useApplicationsStore),
   resettable(useComplaintsStore),
+  resettable(useCleaningMapStore),
 ];
 
 export const clearSessionData = () => resets.forEach((reset) => reset());

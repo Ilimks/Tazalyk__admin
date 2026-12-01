@@ -34,6 +34,9 @@ const SECTION_COMPONENTS: Record<Section, React.LazyExoticComponent<React.FC>> =
   complaints: lazy(() =>
     import('@/features/Complaints/ComplaintsManager').then((m) => ({ default: m.ComplaintsManager })),
   ),
+  cleaning_map: lazy(() =>
+    import('@/features/CleaningMap/CleaningMapManager').then((m) => ({ default: m.CleaningMapManager })),
+  ),
   vacancies: lazy(() => import('@/features/Vacancies/VacanciesManager').then((m) => ({ default: m.VacanciesManager }))),
   applications: lazy(() =>
     import('@/features/Applications/ApplicationsManager').then((module) => ({ default: module.ApplicationsManager }))

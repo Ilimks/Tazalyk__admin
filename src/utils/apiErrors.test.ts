@@ -42,6 +42,13 @@ describe('toSaveError — ошибка сохранения для формы', 
     expect(toSaveError(new ApiError(status, `HTTP ${status}`))).toEqual({ success: false, message, fieldErrors: {} });
   });
 
+  it('ошибку сервера с объяснением от сервера показывает как есть, а HTML-страницу ошибки — нет', () => {
+    const mail = new ApiError(502, 'Почтовый сервер не принял письмо.', { detail: 'Почтовый сервер не принял письмо.' });
+    expect(toSaveError(mail).message).toBe('Почтовый сервер не принял письмо.');
+    expect(toSaveError(new ApiError(502, '<html>Bad Gateway</html>')).message).toBe('Ошибка сервера. Попробуйте позже.');
+    expect(toSaveError(new ApiError(500, 'Ошибка сети: Unexpected token')).message).toBe('Ошибка сервера. Попробуйте позже.');
+  });
+
   it('другую ошибку сервера с текстом показывает как есть, а без текста — общей фразой', () => {
     expect(toSaveError(new ApiError(409, 'Запись изменил другой сотрудник')).message).toBe('Запись изменил другой сотрудник');
     expect(toSaveError(new ApiError(409, 'HTTP 409')).message).toBe('Не удалось сохранить. Попробуйте ещё раз.');

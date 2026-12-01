@@ -5,6 +5,7 @@ import styles from './Modal.module.scss';
 import { Button } from '../Button';
 import { ConfirmModal } from '../ConfirmModal';
 import { useDialog } from '@/hooks/useDialog';
+import { ModalDirtyContext } from './modalDirty';
 
 interface ModalProps {
   isOpen: boolean;
@@ -89,7 +90,9 @@ export const Modal: React.FC<ModalProps> = ({
           )}
         </div>
 
-        <div className={styles.body}>{children}</div>
+        <div className={styles.body}>
+          <ModalDirtyContext.Provider value={setDirty}>{children}</ModalDirtyContext.Provider>
+        </div>
 
         {onConfirm && (
           <div className={styles.footer}>

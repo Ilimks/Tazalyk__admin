@@ -13,3 +13,4 @@ export { applicationsService } from './applications.service';
 export { ordersService } from './orders.service';
 export { complaintsService } from './complaints.service';
 export { siteSettingsService } from './siteSettings.service';
+export { cleaningMapService } from './cleaningMap.service';

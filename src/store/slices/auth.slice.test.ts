@@ -30,7 +30,7 @@ describe('Права учётной записи', () => {
     expect(isAllowed(viewer, 'edit', 'procurement_notices')).toBe(false);
   });
 
-  it('администратору можно всё, кроме создания жалоб и откликов вручную', () => {
+  it('администратору можно всё, кроме создания обращений и откликов вручную', () => {
     const admin = userWith(['*'], 'admin');
     expect(isAllowed(admin, 'delete', 'procurement_notices')).toBe(true);
     expect(isAllowed(admin, 'create', 'orders')).toBe(true);

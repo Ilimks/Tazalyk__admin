@@ -10,9 +10,16 @@
   }
 }
 
+.selects {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: 8px;
+}
+
 .typeSelect {
   height: 36px;
-  max-width: 100%;
+  max-width: 220px;
   margin-bottom: 16px;
   padding: 0 36px 0 14px;
   border: 1px solid var(--color-border);
@@ -52,8 +59,15 @@
     display: block;
   }
 
+  .selects {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
   .typeSelect {
     width: 100%;
+    max-width: none;
+    margin-bottom: 10px;
     height: 44px;
     border-radius: var(--radius-md);
     color: var(--color-text);
@@ -96,10 +110,31 @@
 
 .typeText {
   display: block;
-  width: 190px;
+  width: 170px;
   font-size: 13px;
   line-height: 1.35;
   color: var(--color-text-secondary);
+}
+
+.numberText {
+  display: block;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.appealType {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.districtText {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--color-text-muted);
 }
 
 .photoCount {
@@ -174,6 +209,16 @@
 
 .wide {
   grid-column: 1 / -1;
+}
+
+.processing {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 16px;
+
+  @media (max-width: 767px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .photos {
@@ -337,4 +382,42 @@ button.thumb {
   50% {
     opacity: 0.55;
   }
+}
+
+.replies {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.reply {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--color-brand);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+}
+
+.replyMeta {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.replyText {
+  font-size: 14px;
+  color: var(--color-text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.replyForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }

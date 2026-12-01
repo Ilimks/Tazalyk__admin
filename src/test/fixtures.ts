@@ -1,5 +1,5 @@
 import type { UploadLimits } from '@/api/uploads';
-import type { Order, ProcurementNotice } from '@/types';
+import type { Complaint, Order, ProcurementNotice } from '@/types';
 
 const MB = 1024 * 1024;
 
@@ -74,5 +74,32 @@ export const makeNotice = (overrides: Partial<ProcurementNotice> = {}): Procurem
   stages: [],
   created_at: '2026-11-30T04:00:00Z',
   updated_at: '2026-11-30T04:00:00Z',
+  ...overrides,
+});
+
+export const makeComplaint = (overrides: Partial<Complaint> = {}): Complaint => ({
+  id: '0d5009f0-1043-4ad6-8cf0-a41d0cb33b6d',
+  number: 7,
+  appeal_type: 'complaint',
+  appeal_type_label: 'Жалоба',
+  complaint_type: 'waste_issue',
+  type_label: 'Проблема с вывозом отходов',
+  district: '',
+  district_label: '',
+  full_name: 'Асанова Айгуль',
+  email: 'aigul@example.kg',
+  phone: '+996700123456',
+  subject: 'Не вывезли мусор',
+  description: 'Контейнеры полные третий день',
+  incident_date: null,
+  incident_location: '',
+  photos: [],
+  status: 'new',
+  status_label: 'Новое',
+  manager_note: '',
+  replies: [],
+  replies_enabled: true,
+  created_at: '2026-11-30T15:33:00Z',
+  updated_at: '2026-11-30T15:33:00Z',
   ...overrides,
 });

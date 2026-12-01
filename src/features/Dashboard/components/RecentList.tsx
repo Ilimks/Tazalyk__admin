@@ -8,7 +8,12 @@ import { NAV_ITEMS, type Section } from '@/layout/navigation';
 import { useOpenRecordStore } from '@/store/openRecord.store';
 import { formatters } from '@/utils/formatters';
 import { APPLICATION_STATUS_BADGES, APPLICATION_STATUS_LABELS } from '@/features/Applications/statuses';
-import { COMPLAINT_STATUS_BADGES, COMPLAINT_STATUS_LABELS, COMPLAINT_TYPE_LABELS } from '@/features/Complaints/statuses';
+import {
+  COMPLAINT_STATUS_BADGES,
+  COMPLAINT_STATUS_LABELS,
+  COMPLAINT_TYPE_LABELS,
+  appealTitle,
+} from '@/features/Complaints/statuses';
 import { ORDER_STATUS_BADGES, ORDER_STATUS_LABELS } from '@/features/Orders/statuses';
 import type { ActiveTab } from '@/types';
 
@@ -32,7 +37,7 @@ const load: Record<RecentSection, () => Promise<RecentItem[]>> = {
     (await complaintsService.getPage(1, LIMIT)).results.map((item) => ({
       key: `c${item.id}`,
       section: 'complaints',
-      title: item.subject || item.type_label || COMPLAINT_TYPE_LABELS[item.complaint_type],
+      title: appealTitle(item) || item.type_label || COMPLAINT_TYPE_LABELS[item.complaint_type],
       person: item.full_name,
       createdAt: item.created_at,
       status: {

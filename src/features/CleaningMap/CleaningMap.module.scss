@@ -1,0 +1,343 @@
+@use '@/styles/list';
+@use '@/styles/form';
+
+.siteLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 4px;
+  color: var(--color-brand-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filterSelect {
+  height: 36px;
+  max-width: 240px;
+  padding: 0 36px 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2376839a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  appearance: none;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.filterSelectActive {
+  border-color: var(--color-brand);
+  background-color: var(--color-brand-soft);
+  color: var(--color-brand-text);
+}
+
+.mapTable {
+  min-width: 760px;
+
+  .nameCell {
+    width: 100%;
+    max-width: 0;
+
+    > span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .districtCell,
+  .statusCell,
+  .dateCell {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  .dateCell > span {
+    display: block;
+  }
+}
+
+.district {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text);
+}
+
+.swatch {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.statusSelect {
+  height: 34px;
+  padding: 0 30px 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2376839a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  appearance: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+}
+
+.status_planned {
+  border-color: transparent;
+  background-color: var(--color-info-soft);
+  color: var(--color-info-text);
+}
+
+.status_in_progress {
+  border-color: transparent;
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning-text);
+}
+
+.status_done {
+  border-color: transparent;
+  background-color: var(--color-accent-soft);
+  color: var(--color-success-text);
+}
+
+.status_problem {
+  border-color: transparent;
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger-text);
+}
+
+.status_paused {
+  border-color: transparent;
+  background-color: var(--color-hover);
+  color: var(--color-text-secondary);
+}
+
+.fieldset {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.editorBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.editorFacts {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.editorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.editorMap {
+  height: 440px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface-muted);
+  cursor: crosshair;
+  isolation: isolate;
+
+  :global(.leaflet-container) {
+    font: inherit;
+  }
+
+  :global(.leaflet-grab) {
+    cursor: crosshair;
+  }
+
+  :global(.leaflet-dragging .leaflet-grab) {
+    cursor: grabbing;
+  }
+}
+
+.editorMapError {
+  border-color: var(--color-error, #dc2626);
+}
+
+.editorHint,
+.editorError,
+.editorWarning {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.editorHint {
+  color: var(--color-text-muted);
+}
+
+.editorError {
+  color: var(--color-error, #dc2626);
+  font-weight: 600;
+}
+
+.editorWarning {
+  color: #a16207;
+}
+
+.vertex {
+  background: none;
+  border: none;
+
+  span {
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin: 2px;
+    border: 3px solid;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+    cursor: grab;
+  }
+}
+
+.vertexStart span,
+.vertexEnd span {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.vertexStart span {
+  background: #0f172a;
+}
+
+@media (max-width: 1023px) {
+  .tableScroll {
+    width: 100%;
+    overflow-x: visible;
+  }
+
+  .mapTable {
+    @include list.table-as-cards;
+
+    tbody tr {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'name status'
+        'district date';
+    }
+
+    .nameCell {
+      grid-area: name;
+    }
+
+    .districtCell {
+      grid-area: district;
+    }
+
+    .statusCell {
+      grid-area: status;
+      justify-self: end;
+    }
+
+    .dateCell {
+      grid-area: date;
+      justify-self: end;
+      text-align: right;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filterSelect {
+    width: 100%;
+    max-width: none;
+    height: 44px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+  }
+
+  .editorMap {
+    height: 340px;
+  }
+
+  .mapTable tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'name'
+      'district'
+      'status'
+      'date';
+
+    .statusCell,
+    .dateCell {
+      justify-self: start;
+      text-align: left;
+    }
+  }
+}

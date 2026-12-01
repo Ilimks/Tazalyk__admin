@@ -46,6 +46,7 @@ describe('Вход в админ-панель', () => {
       .on('GET', '/news/', () => json(page([])))
       .on('GET', '/photos/', () => json(page([])))
       .on('GET', '/videos/', () => json(page([])))
+      .on('GET', '/cleaning-map/items/', () => json([]))
       .on('GET', '/site-settings/', () => json({ winter_effects: false, updated_at: '2026-11-27T03:00:00Z' }));
     const user = userEvent.setup();
     render(<AdminPanel />);
@@ -58,7 +59,9 @@ describe('Вход в админ-панель', () => {
     expect(sidebar).toHaveTextContent('Новости');
     expect(sidebar).toHaveTextContent('Фото');
     expect(sidebar).toHaveTextContent('Видео');
+    expect(sidebar).toHaveTextContent('Карта очистки');
     expect(sidebar).not.toHaveTextContent('Заказы');
+    expect(sidebar).not.toHaveTextContent('Обращения');
     expect(screen.getByRole('button', { name: 'Выйти' })).toBeInTheDocument();
     expect(server.sent('POST', '/token/')[0].body).toEqual({ username: 'test-editor', password: 'test-password-123' });
     expect(JSON.parse(localStorage.getItem('current_user') ?? '{}')).toMatchObject({ username: 'test-editor', role: 'content_manager' });

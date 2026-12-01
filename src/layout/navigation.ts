@@ -5,6 +5,7 @@ import {
   Images,
   Inbox,
   LayoutDashboard,
+  MapPinned,
   Megaphone,
   MessageSquareWarning,
   Newspaper,
@@ -41,18 +42,29 @@ export const NAV_ITEMS: Record<ActiveTab, NavItem> = {
   legislation: { id: 'legislation', label: 'Законодательство КР', description: 'Нормативные акты Кыргызстана', icon: Scale },
   products: { id: 'products', label: 'Товары', description: 'Каталог мусорных контейнеров', icon: Package },
   orders: { id: 'orders', label: 'Заказы', description: 'Заказы покупателей с сайта', icon: ShoppingCart },
-  complaints: { id: 'complaints', label: 'Жалобы', description: 'Обращения граждан с сайта', icon: MessageSquareWarning },
+  complaints: {
+    id: 'complaints',
+    label: 'Обращения',
+    description: 'Жалобы, предложения и вопросы граждан с сайта',
+    icon: MessageSquareWarning,
+  },
+  cleaning_map: {
+    id: 'cleaning_map',
+    label: 'Карта очистки',
+    description: 'Улицы и маршруты уборки на карте сайта',
+    icon: MapPinned,
+  },
   vacancies: { id: 'vacancies', label: 'Вакансии', description: 'Открытые вакансии на странице «Вакансии»', icon: BriefcaseBusiness },
   applications: { id: 'applications', label: 'Отклики', description: 'Резюме кандидатов с сайта', icon: Inbox },
 };
 
 export const NAV_GROUPS: { title?: string; items: ActiveTab[] }[] = [
   { items: ['dashboard'] },
-  { title: 'Контент', items: ['news', 'photos', 'videos'] },
+  { title: 'Контент', items: ['news', 'photos', 'videos', 'cleaning_map'] },
   { title: 'Закупки', items: ['procurement_notices', 'procurements'] },
   { title: 'Документы', items: ['local_acts', 'legislation'] },
   { title: 'Магазин', items: ['products', 'orders'] },
-  { title: 'Обращения', items: ['complaints'] },
+  { title: 'Граждане', items: ['complaints'] },
   { title: 'Отдел кадров', items: ['vacancies', 'applications'] },
 ];
 
@@ -67,6 +79,7 @@ export const SECTIONS: Section[] = [
   'products',
   'orders',
   'complaints',
+  'cleaning_map',
   'vacancies',
   'applications',
 ];
