@@ -24,6 +24,14 @@ export const MAP_STATUS_BADGES: Record<CleaningMapStatus, BadgeStatus> = {
 
 export const MAP_STATUS_OPTIONS = MAP_STATUSES.map((value) => ({ value, label: MAP_STATUS_LABELS[value] }));
 
+export const MAP_STATUS_COLORS: Record<CleaningMapStatus, string> = {
+  planned: '#2563eb',
+  in_progress: '#f59e0b',
+  done: '#16a34a',
+  problem: '#dc2626',
+  paused: '#64748b',
+};
+
 export const MAP_KINDS: CleaningMapKind[] = ['street', 'route'];
 
 export const MAP_KIND_LABELS: Record<CleaningMapKind, string> = {

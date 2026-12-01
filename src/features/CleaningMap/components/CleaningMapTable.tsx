@@ -1,10 +1,18 @@
 import React from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, MapPin } from 'lucide-react';
 import styles from '../CleaningMap.module.scss';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { DISTRICT_COLORS, DISTRICT_LABELS } from '@/config/districts';
 import { formatters } from '@/utils/formatters';
-import { MAP_KIND_LABELS, MAP_STATUS_BADGES, MAP_STATUS_LABELS, MAP_STATUS_OPTIONS, formatLength, lineLength } from '../rules';
+import {
+  MAP_KIND_LABELS,
+  MAP_STATUS_BADGES,
+  MAP_STATUS_COLORS,
+  MAP_STATUS_LABELS,
+  MAP_STATUS_OPTIONS,
+  formatLength,
+  lineLength,
+} from '../rules';
 import type { CleaningMapItem, CleaningMapStatus } from '@/types';
 
 interface CleaningMapTableProps {
@@ -12,10 +20,11 @@ interface CleaningMapTableProps {
   allowEdit: boolean;
   savingId: number | null;
   onOpen: (item: CleaningMapItem) => void;
+  onShow: (item: CleaningMapItem) => void;
   onStatus: (item: CleaningMapItem, status: CleaningMapStatus) => void;
 }
 
-export const CleaningMapTable: React.FC<CleaningMapTableProps> = ({ items, allowEdit, savingId, onOpen, onStatus }) => (
+export const CleaningMapTable: React.FC<CleaningMapTableProps> = ({ items, allowEdit, savingId, onOpen, onShow, onStatus }) => (
   <div className={styles.tableCard}>
     <div className={styles.tableScroll}>
       <table className={`${styles.table} ${styles.mapTable}`}>
@@ -25,6 +34,9 @@ export const CleaningMapTable: React.FC<CleaningMapTableProps> = ({ items, allow
             <th className={styles.districtCell}>Район</th>
             <th className={styles.statusCell}>Статус работ</th>
             <th className={styles.dateCell}>Изменено</th>
+            <th className={styles.showCell}>
+              <span className={styles.srOnly}>На карте</span>
+            </th>
             <th className={styles.openCell}>
               <span className={styles.srOnly}>Открыть</span>
             </th>
@@ -46,6 +58,11 @@ export const CleaningMapTable: React.FC<CleaningMapTableProps> = ({ items, allow
             >
               <td className={styles.nameCell}>
                 <span className={styles.primary} title={item.name}>
+                  <span
+                    className={`${styles.rowLine} ${item.kind === 'route' ? styles.legendDashed : ''}`}
+                    style={{ color: MAP_STATUS_COLORS[item.status] }}
+                    aria-hidden
+                  />
                   {item.name}
                 </span>
                 <span className={styles.secondary}>
@@ -90,6 +107,20 @@ export const CleaningMapTable: React.FC<CleaningMapTableProps> = ({ items, allow
                   {formatters.datetime(item.updated_at)}
                 </time>
                 {item.updated_by_name && <span className={styles.secondary}>{item.updated_by_name}</span>}
+              </td>
+              <td className={styles.showCell} onKeyDown={(event) => event.stopPropagation()}>
+                <button
+                  type="button"
+                  className={styles.showButton}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onShow(item);
+                  }}
+                  aria-label={`Показать на карте: ${item.name}`}
+                  title="Показать на карте"
+                >
+                  <MapPin size={16} />
+                </button>
               </td>
               <td className={styles.openCell}>
                 <ChevronRight size={18} className={styles.openIcon} />

@@ -1,5 +1,6 @@
+import { forwardRef, useImperativeHandle } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { json, mockServer } from '@/test/server';
 import { clearSessionData, useAuthStore } from '@/store';
@@ -12,16 +13,35 @@ vi.mock('./components/MapEditor', () => ({
     points,
     readOnly,
     error,
+    street,
+    canUndo,
     onChange,
+    onUndo,
+    onTakeChain,
   }: {
     points: MapPoint[];
     readOnly?: boolean;
     error?: string;
+    street?: { name: string; lines: MapPoint[][] } | null;
+    canUndo?: boolean;
     onChange: (points: MapPoint[]) => void;
+    onUndo?: () => void;
+    onTakeChain?: (chain: MapPoint[]) => void;
   }) => (
     <div>
       <span>Точек на карте: {points.length}</span>
       {error && <span role="alert">{error}</span>}
+      {street && <span>Подсвечена улица: {street.name}</span>}
+      {street && (
+        <button type="button" onClick={() => onTakeChain?.(street.lines[1])}>
+          Нажать на вторую часть улицы
+        </button>
+      )}
+      {!readOnly && (
+        <button type="button" onClick={onUndo} disabled={!canUndo}>
+          Отменить на тестовой карте
+        </button>
+      )}
       {!readOnly && (
         <button
           type="button"
@@ -36,6 +56,17 @@ vi.mock('./components/MapEditor', () => ({
         </button>
       )}
     </div>
+  ),
+}));
+
+const focused = vi.hoisted(() => ({ names: [] as string[] }));
+
+vi.mock('./components/CleaningMapOverview', () => ({
+  CleaningMapOverview: forwardRef<{ focus: (item: CleaningMapItem) => void }, { items: CleaningMapItem[] }>(
+    ({ items }, ref) => {
+      useImperativeHandle(ref, () => ({ focus: (item) => focused.names.push(item.name) }));
+      return <div aria-label="Общая карта">{`На общей карте: ${items.length}`}</div>;
+    },
   ),
 }));
 
@@ -69,6 +100,10 @@ const makeItem = (overrides: Partial<CleaningMapItem> = {}): CleaningMapItem => 
   status_label: 'В работе',
   note: '',
   note_ky: '',
+  schedule: '',
+  schedule_ky: '',
+  starts_on: null,
+  ends_on: null,
   points: [
     [42.876, 74.6],
     [42.877, 74.61],
@@ -129,6 +164,9 @@ describe('Карта очистки в админке', () => {
     await user.click(within(form).getByRole('button', { name: 'Нарисовать тестовую линию' }));
     expect(within(form).getByLabelText(/Район/)).toHaveValue('leninsky');
     await user.selectOptions(within(form).getByLabelText(/Статус работ/), 'planned');
+    fireEvent.change(within(form).getByLabelText('Начало работ'), { target: { value: '2026-12-02' } });
+    fireEvent.change(within(form).getByLabelText('Окончание работ'), { target: { value: '2026-12-15' } });
+    await user.type(within(form).getByLabelText('График уборки'), 'ежедневно 6:00–9:00');
     await user.click(within(form).getByRole('button', { name: 'Добавить на карту' }));
 
     await waitFor(() => expect(server.sent('POST', '/cleaning-map/items/')).toHaveLength(1));
@@ -140,6 +178,10 @@ describe('Карта очистки в админке', () => {
       status: 'planned',
       note: '',
       note_ky: '',
+      schedule: 'ежедневно 6:00–9:00',
+      schedule_ky: '',
+      starts_on: '2026-12-02',
+      ends_on: '2026-12-15',
       points: [
         [42.85, 74.55],
         [42.86, 74.56],
@@ -224,5 +266,105 @@ describe('Карта очистки в админке', () => {
 
     await waitFor(() => expect(server.sent('DELETE', '/cleaning-map/items/1/')).toHaveLength(1));
     await waitFor(() => expect(screen.queryByRole('row', { name: /проспект Чуй/ })).not.toBeInTheDocument());
+  });
+});
+
+describe('Удобство рисования и поиск улицы', () => {
+  beforeEach(() => signIn(['view', 'create', 'edit', 'delete'].map((action) => `${action}_cleaning_map`)));
+
+  afterEach(() => {
+    clearSessionData();
+    useNotificationStore.setState({ notifications: [] });
+    useAuthStore.setState(initialAuth, true);
+    focused.names = [];
+  });
+
+  it('найденная улица подсвечивается, её часть берётся линией, название подставляется, действие отменяется', async () => {
+    const server = startServer([]).on('GET', '/cleaning-map/streets/', () =>
+      json({
+        results: [
+          {
+            name: 'проспект Чуй',
+            name_ky: 'Чүй проспекти',
+            lines: [
+              [
+                [42.876, 74.58],
+                [42.876, 74.59],
+              ],
+              [
+                [42.85, 74.55],
+                [42.851, 74.552],
+                [42.852, 74.554],
+              ],
+            ],
+          },
+        ],
+      }),
+    );
+    const user = userEvent.setup();
+    render(<CleaningMapManager />);
+
+    await user.click((await screen.findAllByRole('button', { name: 'Добавить улицу или маршрут' }))[0]);
+    const form = await screen.findByRole('dialog', { name: 'Новая улица или маршрут' });
+    await user.type(within(form).getByLabelText('Найти улицу'), 'чуй');
+    await user.click(await within(form).findByRole('button', { name: /проспект Чуй/ }));
+
+    expect(server.sent('GET', '/cleaning-map/streets/').at(-1)?.query.get('q')).toBe('чуй');
+    expect(within(form).getByText('Подсвечена улица: проспект Чуй')).toBeInTheDocument();
+
+    await user.click(within(form).getByRole('button', { name: 'Нажать на вторую часть улицы' }));
+    expect(within(form).getByText('Точек на карте: 3')).toBeInTheDocument();
+    expect(within(form).getByLabelText(/^Название/)).toHaveValue('проспект Чуй');
+    expect(within(form).getByLabelText('Аталышы')).toHaveValue('Чүй проспекти');
+    expect(within(form).getByLabelText(/Район/)).toHaveValue('leninsky');
+
+    await user.click(within(form).getByRole('button', { name: 'Отменить на тестовой карте' }));
+    expect(within(form).getByText('Точек на карте: 0')).toBeInTheDocument();
+  });
+
+  it('пустой поиск и улица, которой нет, объясняются', async () => {
+    startServer([]).on('GET', '/cleaning-map/streets/', () => json({ results: [] }));
+    const user = userEvent.setup();
+    render(<CleaningMapManager />);
+
+    await user.click((await screen.findAllByRole('button', { name: 'Добавить улицу или маршрут' }))[0]);
+    const form = await screen.findByRole('dialog', { name: 'Новая улица или маршрут' });
+    await user.type(within(form).getByLabelText('Найти улицу'), 'нетакой');
+    expect(await within(form).findByText(/Такой улицы нет в OpenStreetMap/)).toBeInTheDocument();
+  });
+
+  it('окончание работ раньше начала не сохраняется', async () => {
+    const server = startServer([makeItem()]);
+    const user = userEvent.setup();
+    render(<CleaningMapManager />);
+
+    await user.click(await screen.findByRole('row', { name: /проспект Чуй/ }));
+    const card = await screen.findByRole('dialog', { name: 'проспект Чуй' });
+    fireEvent.change(within(card).getByLabelText('Начало работ'), { target: { value: '2026-12-15' } });
+    fireEvent.change(within(card).getByLabelText('Окончание работ'), { target: { value: '2026-12-02' } });
+    await user.click(within(card).getByRole('button', { name: 'Сохранить' }));
+
+    expect(within(card).getByText('Окончание не может быть раньше начала')).toBeInTheDocument();
+    expect(server.sent('PUT', '/cleaning-map/items/1/')).toHaveLength(0);
+  });
+
+  it('статусы с количеством фильтруют список и общую карту, кнопка показывает улицу на карте', async () => {
+    startServer([
+      makeItem(),
+      makeItem({ id: 2, name: 'улица Ахунбаева', status: 'done' }),
+      makeItem({ id: 3, name: 'улица Токтогула', status: 'done' }),
+    ]);
+    const user = userEvent.setup();
+    render(<CleaningMapManager />);
+
+    const chip = await screen.findByRole('button', { name: /Завершено\s*2/ });
+    expect(screen.getByText('На общей карте: 3')).toBeInTheDocument();
+    await user.click(chip);
+    expect(screen.getByText('На общей карте: 2')).toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /проспект Чуй/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Показать на карте: улица Ахунбаева' }));
+    expect(focused.names).toEqual(['улица Ахунбаева']);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

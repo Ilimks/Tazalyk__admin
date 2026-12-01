@@ -10,10 +10,10 @@ export const DISTRICT_LABELS: Record<DistrictId, string> = {
 };
 
 export const DISTRICT_COLORS: Record<DistrictId, string> = {
-  leninsky: '#2563eb',
-  oktyabrsky: '#dc2626',
-  pervomaisky: '#d97706',
-  sverdlovsky: '#16a34a',
+  leninsky: '#7c3aed',
+  oktyabrsky: '#0e7490',
+  pervomaisky: '#be185d',
+  sverdlovsky: '#a16207',
 };
 
 export const DISTRICT_OPTIONS = DISTRICTS.map((value) => ({ value, label: DISTRICT_LABELS[value] }));

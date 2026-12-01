@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ExternalLink, MapPinned, Plus, SearchX } from 'lucide-react';
 import styles from './CleaningMap.module.scss';
 import { useAuthStore, useCleaningMapStore } from '@/store';
@@ -14,8 +14,9 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { SearchBox } from '@/components/common/SearchBox';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { CleaningMapForm } from './components/CleaningMapForm';
+import { CleaningMapOverview, type CleaningMapOverviewHandle } from './components/CleaningMapOverview';
 import { CleaningMapTable } from './components/CleaningMapTable';
-import { MAP_KIND_LABELS, MAP_KINDS, MAP_STATUS_LABELS, MAP_STATUSES } from './rules';
+import { MAP_KIND_LABELS, MAP_KINDS, MAP_STATUS_COLORS, MAP_STATUS_LABELS, MAP_STATUSES } from './rules';
 import type { CleaningMapItem, CleaningMapKind, CleaningMapStatus, DistrictId } from '@/types';
 
 type View = { mode: 'create' } | { mode: 'edit'; item: CleaningMapItem };
@@ -28,6 +29,7 @@ const matches = (item: CleaningMapItem, words: string[]) => {
 export const CleaningMapManager: React.FC = () => {
   const {
     items,
+    districts,
     loading,
     loaded,
     loadError,
@@ -50,6 +52,7 @@ export const CleaningMapManager: React.FC = () => {
   const [toDelete, setToDelete] = useState<CleaningMapItem | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [savingId, setSavingId] = useState<number | null>(null);
+  const overviewRef = useRef<CleaningMapOverviewHandle>(null);
 
   const allowCreate = canCreate('cleaning_map');
   const allowEdit = canEdit('cleaning_map');
@@ -69,6 +72,16 @@ export const CleaningMapManager: React.FC = () => {
         matches(item, words),
     );
   }, [items, district, status, kind, search]);
+
+  const statusCounts = useMemo(() => {
+    const counts = Object.fromEntries(MAP_STATUSES.map((value) => [value, 0])) as Record<CleaningMapStatus, number>;
+    items
+      .filter((item) => (!district || item.district === district) && (!kind || item.kind === kind))
+      .forEach((item) => {
+        counts[item.status] += 1;
+      });
+    return counts;
+  }, [items, district, kind]);
 
   const isFiltered = Boolean(district || status || kind || search);
   const counted = isFiltered ? `найдено: ${visible.length}` : `всего: ${items.length}`;
@@ -161,6 +174,7 @@ export const CleaningMapManager: React.FC = () => {
         allowEdit={allowEdit}
         savingId={savingId}
         onOpen={(item) => setView({ mode: 'edit', item })}
+        onShow={(item) => overviewRef.current?.focus(item)}
         onStatus={handleStatus}
       />
     );
@@ -203,6 +217,35 @@ export const CleaningMapManager: React.FC = () => {
           </select>
         ))}
       </div>
+
+      {loaded && items.length > 0 && (
+        <>
+          <div className={styles.statusChips} role="group" aria-label="Статусы работ">
+            {MAP_STATUSES.map((value) => {
+              const active = status === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  className={`${styles.statusChip} ${active ? styles.statusChipActive : ''}`}
+                  aria-pressed={active}
+                  onClick={() => setStatus(active ? '' : value)}
+                >
+                  <span className={styles.statusDot} style={{ background: MAP_STATUS_COLORS[value] }} aria-hidden />
+                  {MAP_STATUS_LABELS[value]}
+                  <b>{statusCounts[value]}</b>
+                </button>
+              );
+            })}
+          </div>
+          <CleaningMapOverview
+            ref={overviewRef}
+            districts={districts}
+            items={visible}
+            onOpen={(item) => setView({ mode: 'edit', item })}
+          />
+        </>
+      )}
 
       {renderContent()}
 

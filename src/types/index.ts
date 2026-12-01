@@ -404,6 +404,10 @@ export interface CleaningMapItem {
   status_label: string;
   note: string;
   note_ky: string;
+  schedule: string;
+  schedule_ky: string;
+  starts_on: string | null;
+  ends_on: string | null;
   points: MapPoint[];
   updated_by_name: string;
   created_at: string;
@@ -412,8 +416,25 @@ export interface CleaningMapItem {
 
 export type CleaningMapItemInput = Pick<
   CleaningMapItem,
-  'kind' | 'name' | 'name_ky' | 'district' | 'status' | 'note' | 'note_ky' | 'points'
+  | 'kind'
+  | 'name'
+  | 'name_ky'
+  | 'district'
+  | 'status'
+  | 'note'
+  | 'note_ky'
+  | 'schedule'
+  | 'schedule_ky'
+  | 'starts_on'
+  | 'ends_on'
+  | 'points'
 >;
+
+export interface StreetMatch {
+  name: string;
+  name_ky: string;
+  lines: MapPoint[][];
+}
 
 export interface DistrictShape {
   id: DistrictId;
