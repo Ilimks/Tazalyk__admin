@@ -6,7 +6,7 @@ export const config = {
   },
   upload: {
     maxImageSize: 20 * 1024 * 1024,
-    maxVideoSize: 100 * 1024 * 1024,
+    maxVideoSize: 300 * 1024 * 1024,
     acceptedImageTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
     acceptedVideoTypes: ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'],
     imageMaxDimension: 1920,

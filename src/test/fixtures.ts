@@ -17,7 +17,7 @@ export const UPLOAD_LIMITS: UploadLimits = {
     ],
   },
   image: { maxBytes: 20 * MB, types: ['image/gif', 'image/jpeg', 'image/png', 'image/webp'] },
-  video: { maxBytes: 100 * MB, types: ['video/mp4', 'video/ogg', 'video/quicktime', 'video/webm'] },
+  video: { maxBytes: 300 * MB, types: ['video/mp4', 'video/ogg', 'video/quicktime', 'video/webm'] },
 };
 
 export const makeOrder = (overrides: Partial<Order> = {}): Order => ({

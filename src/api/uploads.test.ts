@@ -108,6 +108,6 @@ describe('formatLimit — подпись предела для человека'
   it('переводит байты в целые мегабайты', () => {
     expect(formatLimit(UPLOAD_LIMITS.document)).toBe('50 МБ');
     expect(formatLimit(UPLOAD_LIMITS.image)).toBe('20 МБ');
-    expect(formatLimit(UPLOAD_LIMITS.video)).toBe('100 МБ');
+    expect(formatLimit(UPLOAD_LIMITS.video)).toBe('300 МБ');
   });
 });
